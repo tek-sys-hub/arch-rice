@@ -39,6 +39,10 @@ _DEFAULT_SETTINGS: dict = {
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,
+        "barStyle": "islands",
+        "barWidgetStyle": "pill",
+        "barFloatingMargin": 8,
+        "dockStyle": "pill",
     },
     "hyprland": {
         "workspaceGaps": 20,

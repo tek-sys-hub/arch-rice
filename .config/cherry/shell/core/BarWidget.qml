@@ -49,11 +49,20 @@ Item {
 
         anchors.verticalCenter: parent.verticalCenter
         clip: true
-        color: root.useGradient ? "transparent" : root.bgColor
+        color: root.useGradient ? "transparent" : (Theme.barWidgetStyle === "flat" ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.06) : root.bgColor)
         implicitHeight: root.widgetHeight
         implicitWidth: root.naturalContentWidth + (root.paddingX * 2)
         width: root._isConstrained ? root.width : implicitWidth
-        radius: Theme.radius
+        radius: Theme.barWidgetRadius
+        border.width: Theme.enableWidgetBorders ? 1 : 0
+        border.color: Theme.borderColor
+
+        Behavior on radius {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
+        }
 
         Behavior on implicitWidth {
             Anim {

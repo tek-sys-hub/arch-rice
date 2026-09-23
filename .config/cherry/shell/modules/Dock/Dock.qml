@@ -19,6 +19,7 @@ BaseDrawer {
     property bool contextMenuOpen: false
 
     minPanelHeight: 72 * Theme.scaleFor(screen)
+    edgeMargin: Theme.dockStyle === "pill" ? (Theme.screenBorderSize + 8) : Theme.screenBorderSize
 
     readonly property var _runningGroups: {
         const groups = {};

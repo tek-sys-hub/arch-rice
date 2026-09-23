@@ -24,6 +24,10 @@ QtObject {
         return barHeight * scaleFor(screen);
     }
 
+    function barTotalHeight(screen) {
+        return scaledBarHeight(screen) + (isFloatingBar ? barFloatingMargin : 0);
+    }
+
     // ── Layout values → from StyleSettings.qml ──────────────────────────
     readonly property bool enableWidgetBorders: StyleSettings.enableWidgetBorders
     readonly property string fontName: StyleSettings.fontName
@@ -31,6 +35,14 @@ QtObject {
     readonly property int barHeight: StyleSettings.barHeight
     readonly property int screenBorderSize: StyleSettings.screenBorderSize
     readonly property int widgetBorderWidth: enableWidgetBorders ? 1 : 0
+
+    // ── Shell & Bar Styles ──────────────────────────────────────────────
+    readonly property string barStyle: StyleSettings.barStyle
+    readonly property string barWidgetStyle: StyleSettings.barWidgetStyle
+    readonly property int barFloatingMargin: StyleSettings.barFloatingMargin
+    readonly property string dockStyle: StyleSettings.dockStyle
+    readonly property bool isFloatingBar: barStyle === "islands" || barStyle === "pill" || barStyle === "minimal"
+    readonly property int barWidgetRadius: barWidgetStyle === "pill" ? 999 : radius
 
     // ── Base colors → from Colors.qml, with widgetOpacity ACTUALLY
     // applied this time. background/backgroundAlt take widgetOpacity

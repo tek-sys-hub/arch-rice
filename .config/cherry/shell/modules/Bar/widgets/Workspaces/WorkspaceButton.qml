@@ -27,10 +27,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.radius
-        color: wsItem.isFocused ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15) : hover.hovered ? Theme.backgroundAlt : "transparent"
-        border.width: wsItem.isFocused ? 1 : 0
-        border.color: Theme.selected
+        radius: Theme.barWidgetRadius
+        color: wsItem.isFocused ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.18) : hover.hovered ? Theme.backgroundAlt : "transparent"
+        border.width: (Theme.enableWidgetBorders || wsItem.isFocused) ? 1 : 0
+        border.color: wsItem.isFocused ? Theme.selected : Theme.borderColor
+
+        Behavior on radius {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
     RowLayout {

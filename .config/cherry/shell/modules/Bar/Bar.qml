@@ -9,53 +9,166 @@ import "widgets/InternalTrayWidget"
 Item {
     id: myBar
 
+    readonly property real _floatMargin: Theme.isFloatingBar ? Math.max(6, Theme.barFloatingMargin) : 0
+    readonly property real _barInnerHeight: Theme.scaledBarHeight(QsWindow.window?.screen) - 6
+
     anchors {
         left: parent.left
         right: parent.right
         top: parent.top
     }
-    height: Theme.scaledBarHeight(QsWindow.window?.screen)
+    height: Theme.barStyle === "docked" ? Theme.scaledBarHeight(QsWindow.window?.screen) : (Theme.scaledBarHeight(QsWindow.window?.screen) + _floatMargin + 6)
 
+    // Exposed targets for ScreenBorder.qml input masking
+    readonly property alias leftIslandTarget: leftIsland
+    readonly property alias centerIslandTarget: centerIsland
+    readonly property alias rightIslandTarget: rightIsland
+    readonly property alias floatingPillTarget: floatingPillBg
+    readonly property alias dockedBarTarget: dockedBg
+
+    // ── 1. Classic Docked Background ────────────────────────────────
     Rectangle {
+        id: dockedBg
         anchors.fill: parent
         color: Theme.background
+        visible: Theme.barStyle === "docked"
+        z: -1
     }
 
+    // ── 2. Unified Floating Pill Background ──────────────────────────
+    Rectangle {
+        id: floatingPillBg
+        anchors {
+            top: parent.top
+            topMargin: myBar._floatMargin
+            left: parent.left
+            leftMargin: myBar._floatMargin + 6
+            right: parent.right
+            rightMargin: myBar._floatMargin + 6
+        }
+        height: myBar._barInnerHeight
+        radius: height / 2
+        color: Theme.background
+        border.width: Theme.widgetBorderWidth
+        border.color: Theme.borderColor
+        visible: Theme.barStyle === "pill"
+        z: -1
+
+        Behavior on radius {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
+        }
+    }
+
+    // ── 3. Content Area ──────────────────────────────────────────────
     Item {
         id: contentArea
-        anchors.fill: parent
+        anchors {
+            top: parent.top
+            topMargin: myBar._floatMargin
+            left: parent.left
+            right: parent.right
+        }
+        height: myBar._barInnerHeight
 
-        // Gap kept clear between each cluster and the clock  -  clusters
-        // are never allowed to render closer to the clock than this.
+        // Gap kept clear between each cluster and the clock
         readonly property real clusterClockGap: 10
 
-        // True visual center, always  -  independent of either cluster's
-        // width, so this can never drift off-center the way two
-        // unequal fillWidth spacers would (their split only balances
-        // LEFTOVER space, not the clock's actual screen position).
+        // ── 4. Split Islands Backgrounds ─────────────────────────────
+        Rectangle {
+            id: leftIsland
+            anchors {
+                left: leftCluster.left
+                leftMargin: -12
+                right: leftCluster.right
+                rightMargin: -12
+                top: contentArea.top
+                bottom: contentArea.bottom
+            }
+            radius: height / 2
+            color: Theme.background
+            border.width: Theme.widgetBorderWidth
+            border.color: Theme.borderColor
+            visible: Theme.barStyle === "islands"
+            z: -1
+
+            Behavior on radius {
+                NumberAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+
+        Rectangle {
+            id: centerIsland
+            anchors {
+                left: clockWidget.left
+                leftMargin: -14
+                right: clockWidget.right
+                rightMargin: -14
+                top: contentArea.top
+                bottom: contentArea.bottom
+            }
+            radius: height / 2
+            color: Theme.background
+            border.width: Theme.widgetBorderWidth
+            border.color: Theme.borderColor
+            visible: Theme.barStyle === "islands"
+            z: -1
+
+            Behavior on radius {
+                NumberAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+
+        Rectangle {
+            id: rightIsland
+            anchors {
+                left: rightCluster.left
+                leftMargin: -12
+                right: rightCluster.right
+                rightMargin: -12
+                top: contentArea.top
+                bottom: contentArea.bottom
+            }
+            radius: height / 2
+            color: Theme.background
+            border.width: Theme.widgetBorderWidth
+            border.color: Theme.borderColor
+            visible: Theme.barStyle === "islands"
+            z: -1
+
+            Behavior on radius {
+                NumberAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+
+        // ── Clock (Center) ───────────────────────────────────────────
         Clock {
             id: clockWidget
             anchors.centerIn: parent
         }
 
-        // ── Left cluster ──────────────────────────────────────────
+        // ── Left cluster ─────────────────────────────────────────────
         RowLayout {
             id: leftCluster
             anchors {
                 left: parent.left
-                leftMargin: 20
+                leftMargin: Theme.isFloatingBar ? (myBar._floatMargin + 18) : 20
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 15
+            spacing: 12
             clip: true
 
-            // Capped so it can never render past the clock's left
-            // edge. RowLayout, even with an explicit width smaller
-            // than its children's summed preferred width, will shrink
-            // any Layout.fillWidth child down toward its
-            // Layout.minimumWidth to fit  -  that's what lets
-            // ActiveWindow (below) absorb the squeeze via elide instead
-            // of this cluster just overflowing past the clock.
             readonly property real availableWidth: Math.max(0, clockWidget.x - contentArea.clusterClockGap - x)
             width: Math.min(implicitWidth, availableWidth)
 
@@ -67,24 +180,23 @@ Item {
             }
             ActiveWindow {
                 id: activeWindowWidget
-                Layout.fillWidth: true
+                Layout.maximumWidth: Theme.barStyle === "islands" ? 220 : 360
+                Layout.fillWidth: Theme.barStyle !== "islands"
                 Layout.minimumWidth: 0
             }
         }
 
-        // ── Right cluster ─────────────────────────────────────────
+        // ── Right cluster ────────────────────────────────────────────
         RowLayout {
             id: rightCluster
             anchors {
                 right: parent.right
-                rightMargin: 20
+                rightMargin: Theme.isFloatingBar ? (myBar._floatMargin + 18) : 20
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 15
+            spacing: 12
             clip: true
 
-            // Mirror of leftCluster's cap  -  never renders past the
-            // clock's right edge.
             readonly property real availableWidth: Math.max(0, contentArea.width - (clockWidget.x + clockWidget.width) - contentArea.clusterClockGap - (contentArea.width - x - width))
             width: Math.min(implicitWidth, availableWidth)
 

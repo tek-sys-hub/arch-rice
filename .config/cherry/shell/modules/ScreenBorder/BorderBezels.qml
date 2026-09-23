@@ -14,7 +14,7 @@ Item {
     property real bezelSize: Theme.screenBorderSize
     property color borderLineColor: Theme.borderColor
     property int cornerRadius: Theme.radius
-    property real topBarHeight: Theme.scaledBarHeight(QsWindow.window?.screen)
+    property real topBarHeight: Theme.barTotalHeight(QsWindow.window?.screen)
 
     readonly property alias topHovered: topBorderHover.hovered
     readonly property alias bottomHovered: bottomBorderHover.hovered
@@ -42,6 +42,7 @@ Item {
         anchors.topMargin: root.topBarHeight
         color: root.borderLineColor
         height: Theme.widgetBorderWidth
+        visible: Theme.barStyle === "docked"
 
         HoverHandler {
             id: topBorderHover

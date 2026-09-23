@@ -34,6 +34,12 @@ Singleton {
     // opacityInactive/opacityFullscreen.
     property real widgetOpacity: 1.0
 
+    // Shell & Bar Styles
+    property string barStyle: "islands" // "islands", "pill", "docked", "minimal"
+    property string barWidgetStyle: "pill" // "pill", "rounded", "flat"
+    property int barFloatingMargin: 8
+    property string dockStyle: "pill" // "pill", "attached"
+
     function _update() {
         const shared = ThemeState.shared;
         const shell = ThemeState.shell;
@@ -46,6 +52,11 @@ Singleton {
         if (shell.padding !== undefined) root.padding = shell.padding;
         if (shell.screenBorderSize !== undefined) root.screenBorderSize = shell.screenBorderSize;
         if (shell.widgetOpacity !== undefined) root.widgetOpacity = shell.widgetOpacity;
+
+        if (shell.barStyle !== undefined) root.barStyle = shell.barStyle;
+        if (shell.barWidgetStyle !== undefined) root.barWidgetStyle = shell.barWidgetStyle;
+        if (shell.barFloatingMargin !== undefined) root.barFloatingMargin = shell.barFloatingMargin;
+        if (shell.dockStyle !== undefined) root.dockStyle = shell.dockStyle;
     }
 
     Component.onCompleted: _update()

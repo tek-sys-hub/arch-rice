@@ -26,7 +26,7 @@ PopupWindow {
 
     property real targetX: targetItem.mapToItem(null, 0, 0).x + (targetItem.width / 2) - (root.width / 2)
     anchor.rect.x: Math.max(8, targetX)
-    anchor.rect.y: Theme.scaledBarHeight(QsWindow.window?.screen)
+    anchor.rect.y: Theme.barTotalHeight(QsWindow.window?.screen)
     anchor.window: targetItem.QsWindow.window
 
     color: "transparent"

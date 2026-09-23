@@ -30,6 +30,7 @@ hl.bind(mainMod .. " + SPACE",       hl.dsp.exec_cmd("qs ipc call launcher toggl
 hl.bind(mainMod .. " + X",           hl.dsp.exec_cmd("qs ipc call powermenu toggle"))               -- power menu
 hl.bind(mainMod .. " + T",           hl.dsp.exec_cmd("qs ipc call search toggle colors"))           -- theme/color switcher
 hl.bind(mainMod .. " + D",           hl.dsp.exec_cmd("qs ipc call dashboard toggle"))               -- dashboard
+hl.bind(mainMod .. " + I",           hl.dsp.exec_cmd("qs ipc call tool toggle settings"))            -- settings & style switcher
 hl.bind(mainMod .. " + N",           hl.dsp.exec_cmd("qs ipc call controlcenter toggle"))           -- control center
 hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd("qs ipc call search toggle wallpapers"))       -- wallpaper picker
 hl.bind(mainMod .. " + SHIFT + W",   hl.dsp.exec_cmd("qs ipc call search toggle livewallpapers"))   -- live wallpaper picker

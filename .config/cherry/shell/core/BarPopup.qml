@@ -45,7 +45,7 @@ Item {
     // Anchored to the bar's own height, not targetItem's position  - 
     // every bar popup now opens from directly under the bar itself,
     // regardless of which widget triggered it.
-    readonly property real targetY: Theme.scaledBarHeight(QsWindow.window?.screen)
+    readonly property real targetY: Theme.barTotalHeight(QsWindow.window?.screen)
 
     x: Math.max(10, targetX)
     y: targetY

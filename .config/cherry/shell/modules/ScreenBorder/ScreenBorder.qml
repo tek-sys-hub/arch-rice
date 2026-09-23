@@ -29,7 +29,7 @@ Variants {
         readonly property var screen: modelData
 
         property real bezelSize: Theme.screenBorderSize
-        readonly property real topBarHeight: Theme.scaledBarHeight(screen)
+        readonly property real topBarHeight: Theme.barTotalHeight(screen)
 
         // ---------------------------------------------------------
         // 1. VISUAL WINDOW
@@ -229,7 +229,13 @@ Variants {
             // ── Mask ──────────────────────────────────────────────
             mask: Region {
                 Region {
-                    item: bar
+                    item: (Theme.barStyle === "islands" || Theme.barStyle === "minimal") ? bar.leftIslandTarget : (Theme.barStyle === "pill" ? bar.floatingPillTarget : bar.dockedBarTarget)
+                }
+                Region {
+                    item: (Theme.barStyle === "islands" || Theme.barStyle === "minimal") ? bar.centerIslandTarget : null
+                }
+                Region {
+                    item: (Theme.barStyle === "islands" || Theme.barStyle === "minimal") ? bar.rightIslandTarget : null
                 }
                 Region {
                     item: dashboardDrawer.panelItem
