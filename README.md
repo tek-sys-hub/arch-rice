@@ -60,17 +60,17 @@ All previous imprints and outdated references have been sanitized and cleanly un
 
 - **🚀 Hyprland with Lua API**: Declarative, modular Lua configuration (`hyprland.lua`) split into clean modules (`autostart`, `keybinds`, `windowrules`, `monitors`, `decoration`, `animations`).
 - **🔮 Quickshell UI Suite**:
-  - **Dynamic Top Bar & Dock**: Interactive workspace indicators, media widget, hardware gauges, and tray.
-  - **Control Center (`SUPER + N`)**: Quick toggles for Wi-Fi, Bluetooth, Night Light, Volume, Brightness, and DND.
+  - **Dynamic Top Bar & Side Panels**: Interactive workspace indicators, CPU temperature widget with hover weather tooltip, Arch logo GitHub link, right-edge **Music Cava Dock** (appears & reserves space when music plays), left **System Drawer** with embedded Settings, and a slide-out **Power Menu** rail.
+  - **Control Center (`SUPER + N`)**: Quick toggles for **Coffee Mode** (idle/sleep inhibitor), Wi-Fi, Bluetooth, Night Light, Volume, Brightness, and DND.
   - **Desktop Dashboard (`SUPER + D`)**: Productivity hub featuring calendar, upcoming tasks, weather, and system performance.
-  - **App Launcher (`SUPER + SPACE`)**: Instant search and desktop application execution.
+  - **App Launcher (`SUPER + A`)**: Instant search and desktop application execution.
   - **Terminal Drawer (`SUPER + \``)**: Smooth slide-down scratchpad terminal.
-  - **Cherry Lock (`SUPER + L`)**: Integrated PAM-based screen locker with blur and media controls.
+  - **Cherry Lock (`SUPER + L`)**: Integrated PAM-based screen locker with custom static/live video wallpaper, bottom Cava visualizer, dynamic square password indicator, and sleep protection.
 - **🎨 Dynamic Theme Engine & 50+ Palettes**:
   - Live wallpaper chroma extraction & theme renderer (`jinja2` template engine).
   - Out-of-the-box support for Catppuccin (Macchiato/Mocha/Latte), Tokyo Night, Rose Pine, Gruvbox, Nord, Dracula, Cyberpunk, and more.
   - Synchronous theming across GTK3/4, Qt apps (via `qtengine`), Kitty, Rofi, Cava, and Bpytop.
-- **🖼️ Curated Wallpaper Collection**: High-resolution wallpapers automatically installed to `~/Pictures/Wallpapers` with seamless `awww` transitions.
+- **🖼️ Curated Wallpaper Collection**: High-resolution wallpapers automatically installed to `~/Pictures/Wallpapers` with smooth 60 FPS random `awww` transitions.
 - **💻 Kitty & Fish Terminal**: Pre-configured with JetBrainsMono Nerd Font, vibrant syntax colors, and Fastfetch system greeting.
 
 ---
@@ -106,7 +106,7 @@ The `SUPER` key is typically the `Windows` or `Command` key.
 | Key Combination | Action |
 | :--- | :--- |
 | `SUPER + RETURN` | Launch Kitty terminal |
-| `SUPER + SPACE` | Toggle App Launcher |
+| `SUPER + A` | Toggle App Launcher |
 | `SUPER + D` | Toggle Desktop Dashboard |
 | `SUPER + N` | Toggle Control Center |
 | `SUPER + W` | Toggle Wallpaper Selector |
@@ -124,7 +124,7 @@ The `SUPER` key is typically the `Windows` or `Command` key.
 ### Window Management
 | Key Combination | Action |
 | :--- | :--- |
-| `SUPER + Q` | Close focused window |
+| `SUPER + C` | Close focused window |
 | `SUPER + F` | Toggle window Fullscreen |
 | `SUPER + V` | Toggle window Floating / Tiling |
 | `SUPER + Left / Down / Up / Right` | Move focus (Directional) |
@@ -234,7 +234,7 @@ arch-rice/
 2. **Reloading Quickshell Shell**:
    If you make changes to QML files, you can reload the shell instantly:
    ```bash
-   killall quickshell && quickshell > ~/.cache/cherry/quickshell.log 2>&1 &
+   killall quickshell && quickshell -p ~/.config/cherry/shell > ~/.cache/cherry/quickshell.log 2>&1 &
    ```
 3. **Default Shell**:
    To set Fish as your default login shell:
