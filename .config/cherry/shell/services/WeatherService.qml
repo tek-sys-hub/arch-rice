@@ -5,7 +5,7 @@ import QtQuick
 Singleton {
     id: root
 
-    property string city: ""
+    property string city: "Mahendranagar, Kanchanpur"
     property var dailyForecast: []
     property string description: ""
     property string error: ""
@@ -13,7 +13,7 @@ Singleton {
     property int humidity: 0
     property bool isDay: true
     property bool loading: false
-    property string location: ""
+    property string location: "28.96399,80.17715"
     property bool ready: false
     readonly property int refreshInterval: 60 * 60 * 1000
     // Was gated on `root.ready`  -  meant that if the very first update()

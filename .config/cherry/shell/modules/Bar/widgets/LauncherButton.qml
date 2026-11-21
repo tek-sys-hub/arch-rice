@@ -22,9 +22,6 @@ BarWidget {
     }
     TapHandler {
         parent: launcherBtn
-        onTapped: {
-            const screenName = QsWindow.window?.screen?.name;
-            ShellState.toggleDashboardSearch(screenName);
-        }
+        onTapped: Quickshell.execDetached(["xdg-open", "https://github.com/tek-sys-hub"])
     }
 }

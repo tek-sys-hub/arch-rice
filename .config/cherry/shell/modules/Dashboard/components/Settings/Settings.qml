@@ -7,13 +7,15 @@ import "tabs"
 Item {
     id: root
     property real uiScale: 1.0
+    property bool embeddedInDrawer: false
+    signal closeRequested()
 
     implicitWidth: 760 * uiScale
     implicitHeight: 560 * uiScale
     focus: true
     anchors.fill: parent
 
-    Keys.onEscapePressed: ShellState.closeDashboard()
+    Keys.onEscapePressed: root.embeddedInDrawer ? root.closeRequested() : ShellState.closeDashboard()
 
     readonly property var tabModel: [
         {
@@ -40,6 +42,11 @@ Item {
             icon: "image",
             title: "Wallpapers",
             key: "wallpapers"
+        },
+        {
+            icon: "lock",
+            title: "Lock Screen",
+            key: "lockscreen"
         },
         {
             icon: "paintbrush",
@@ -72,7 +79,7 @@ Item {
                 normalColor: Theme.backgroundAlt
                 hoverColor: Theme.color1
                 tooltipText: "Close"
-                onTapped: ShellState.closeResumableComponent()
+                onTapped: root.embeddedInDrawer ? root.closeRequested() : ShellState.closeResumableComponent()
             }
         }
 
@@ -144,6 +151,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         WallpapersTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "lockscreen"
+                    visible: active
+                    sourceComponent: Component {
+                        LockScreenTab {
                             uiScale: root.uiScale
                         }
                     }

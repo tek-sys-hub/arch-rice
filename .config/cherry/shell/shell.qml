@@ -20,12 +20,7 @@ ShellRoot {
     AreaPicker {}
     ScreenBorder {}
 
-    LazyLoader {
-        id: powerMenuLoader
-
-        activeAsync: ShellState.powerMenuOpened
-        PowerMenu {}
-    }
+    PowerMenu {}
 
     LazyLoader {
         id: lockerLoader

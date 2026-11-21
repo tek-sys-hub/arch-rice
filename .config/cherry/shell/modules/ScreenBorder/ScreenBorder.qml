@@ -7,11 +7,10 @@ import qs.modules.Dashboard
 import qs.modules.ControlCenter
 import qs.modules.SystemDrawer
 import qs.modules.TerminalDrawer
-import qs.modules.Dock
 import qs.modules.Osd
 import qs.modules.NotificationPopup
 import qs.modules.WorkspaceOverview
-import qs.modules.WallpaperOverlay
+import qs.modules.MusicCavaDock
 
 import qs.core
 import qs.services
@@ -158,20 +157,10 @@ Variants {
                 screen: visualWindow.screen
                 visible: !visualWindow.hasFullscreen
             }
-            Dock {
-                id: dock
-                z: 10
-                screen: visualWindow.screen
-                visible: !visualWindow.hasFullscreen
-                triggerHovered: borderBezels.bottomHovered || dock.contextMenuOpen
-            }
-            Loader {
-                id: wallpaperOverlayLoader
-                anchors.fill: parent
-                active: visualWindow.showingWallpaper
-                sourceComponent: Component {
-                    WallpaperOverlay {}
-                }
+            MusicCavaDock {
+                id: musicCavaDock
+                z: 5
+                hasFullscreen: visualWindow.hasFullscreen
             }
             // ── Border bezels + hover detection ──
             BorderBezels {
@@ -195,22 +184,6 @@ Variants {
                         return; // dashboard uses toggleOnHover:false, ignore hover-open here
                     if (borderBezels.topHovered && !visualWindow.hasMonitorAbove)
                         ShellState.openDashboardTabs(visualWindow.screen.name);
-                }
-                // Terminal is keyboard-triggered only now (see
-                // IpcHandlers.qml's "terminal" IPC target +
-                // keybinds.lua's SUPER+grave)  -  freed the bottom edge
-                // for the Dock's own hover trigger below.
-                //
-                // Gated on !terminalDrawer.opened so hovering the
-                // bottom edge while the terminal is already open
-                // (covering that same screen area) doesn't ALSO pop
-                // the Dock up underneath/over it  -  the two share the
-                // same edge but are mutually exclusive triggers.
-                function onBottomHoveredChanged() {
-                    if (!visualWindow.screen)
-                        return;
-                    if (borderBezels.bottomHovered && dock.toggleOnHover && !terminalDrawer.opened && !visualWindow.hasMonitorBelow)
-                        ShellState.openDock(visualWindow.screen.name);
                 }
                 function onLeftHoveredChanged() {
                     if (!visualWindow.screen)
@@ -247,13 +220,13 @@ Variants {
                     item: terminalDrawer.panelItem
                 }
                 Region {
-                    item: dock.panelItem
-                }
-                Region {
                     item: osd.panelItem
                 }
                 Region {
                     item: notificationPopup.panelItem
+                }
+                Region {
+                    item: musicCavaDock.panelItem
                 }
                 Region {
                     width: overviewLoader.shouldBeActive ? visualWindow.width : 0
@@ -299,6 +272,7 @@ Variants {
             screen: rootScope.screen
             barHeight: rootScope.topBarHeight
             bezelSize: rootScope.bezelSize
+            rightExtra: (MediaService.isPlaying && !visualWindow.hasFullscreen && !ShellState.controlCenterOpened) ? (Theme.radius + 28 * Theme.scaleFor(rootScope.screen)) : 0
         }
     }
 }

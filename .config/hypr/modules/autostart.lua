@@ -35,5 +35,5 @@ hl.on("hyprland.start", function()
 
     -- ── Daemon + shell ──────────────────────────────────────────
     hl.exec_cmd("systemctl --user start cherry-daemon")
-    hl.exec_cmd("quickshell > ~/.cache/cherry/quickshell.log 2>&1")
+    hl.exec_cmd("quickshell -p ~/.config/cherry/shell > ~/.cache/cherry/quickshell.log 2>&1")
 end)

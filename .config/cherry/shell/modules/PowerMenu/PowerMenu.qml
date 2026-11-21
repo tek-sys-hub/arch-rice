@@ -8,36 +8,24 @@ import qs.services
 PanelWindow {
     id: powerMenu
 
-    visible: ShellState.powerMenuOpened
+    visible: ShellState.powerMenuOpened || railTranslate.x < (railPanel.width - 1)
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 
     readonly property real uiScale: Theme.scaleFor(screen)
-
-    // Which action is currently highlighted for keyboard navigation  - 
-    // reset to 0 every time the menu opens, so it never remembers an
-    // odd position from a previous session.
     property int currentIndex: 0
+
     onVisibleChanged: {
-        if (visible)
+        if (ShellState.powerMenuOpened)
             currentIndex = 0;
     }
 
-    // Named here (not inline in the Repeater below) so the Shortcut
-    // handlers can reference its length/entries without duplicating
-    // the model.
     readonly property var actionsModel: [
         {
-            icon: "power",
-            label: "Shutdown",
-            action: () => PowerService.poweroff(),
-            color: Theme.color1
-        },
-        {
-            icon: "refresh-cw",
-            label: "Reboot",
-            action: () => PowerService.reboot(),
-            color: Theme.color2
+            icon: "lock",
+            label: "Lock",
+            action: () => { ShellState.isLocked = true; },
+            color: Theme.color4
         },
         {
             icon: "moon",
@@ -46,17 +34,23 @@ PanelWindow {
             color: Theme.color3
         },
         {
-            icon: "lock",
-            label: "Lock",
-            action: () => PowerService.lock(),
-            color: Theme.color4
-        },
-        {
             icon: "log-out",
             label: "Logout",
             action: () => PowerService.logout(),
             color: Theme.color5
         },
+        {
+            icon: "refresh-cw",
+            label: "Reboot",
+            action: () => PowerService.reboot(),
+            color: Theme.color2
+        },
+        {
+            icon: "power",
+            label: "Shutdown",
+            action: () => PowerService.poweroff(),
+            color: Theme.color1
+        }
     ]
 
     function _activateCurrent() {
@@ -81,11 +75,11 @@ PanelWindow {
         onActivated: ShellState.powerMenuOpened = false
     }
     Shortcut {
-        sequence: "Left"
+        sequence: "Up"
         onActivated: powerMenu.currentIndex = (powerMenu.currentIndex - 1 + powerMenu.actionsModel.length) % powerMenu.actionsModel.length
     }
     Shortcut {
-        sequence: "Right"
+        sequence: "Down"
         onActivated: powerMenu.currentIndex = (powerMenu.currentIndex + 1) % powerMenu.actionsModel.length
     }
     Shortcut {
@@ -93,20 +87,8 @@ PanelWindow {
         onActivated: powerMenu._activateCurrent()
     }
     Shortcut {
-        // Separate key sequence from "Return" (main Enter key)  -  this
-        // is the numpad Enter, distinct binding in Qt's key sequence
-        // grammar even though both keys conventionally "confirm".
         sequence: "Enter"
         onActivated: powerMenu._activateCurrent()
-    }
-
-    GlassBackground {
-        anchors.fill: parent
-        Rectangle {
-            anchors.fill: parent
-            color: "black"
-            opacity: 0.4
-        }
     }
 
     MouseArea {
@@ -114,64 +96,93 @@ PanelWindow {
         onClicked: ShellState.powerMenuOpened = false
     }
 
-    ColumnLayout {
-        anchors.centerIn: parent
-        spacing: 60 * powerMenu.uiScale
+    // Right-edge vertical icon rail flush with the right bezel (rounded left, flat right)
+    Rectangle {
+        id: railPanel
 
-        // ── Header ────────────────────────────────────────────────
-        ColumnLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 10 * powerMenu.uiScale
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.screenBorderSize - Theme.widgetBorderWidth
+        anchors.verticalCenter: parent.verticalCenter
 
-            Text {
-                text: "Goodbye, " + SystemInfo.username
-                font.family: Theme.fontName
-                font.pixelSize: 32 * powerMenu.uiScale
-                font.bold: true
-                color: Theme.selected
-                Layout.alignment: Qt.AlignHCenter
+        width: 68 * powerMenu.uiScale
+        height: railCol.implicitHeight + (24 * powerMenu.uiScale)
+        topLeftRadius: Theme.radius
+        bottomLeftRadius: Theme.radius
+        topRightRadius: 0
+        bottomRightRadius: 0
+        color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 1.0)
+        border.color: Theme.borderColor
+        border.width: Theme.widgetBorderWidth
+
+        opacity: ShellState.powerMenuOpened ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
             }
-            Text {
-                text: SystemInfo.osName + " • " + SystemInfo.uptime
-                font.family: Theme.fontName
-                font.pixelSize: 16 * powerMenu.uiScale
-                color: Theme.selected
-                opacity: 0.7
-                Layout.alignment: Qt.AlignHCenter
+        }
+        transform: Translate {
+            id: railTranslate
+            x: ShellState.powerMenuOpened ? 0 : railPanel.width
+            Behavior on x {
+                NumberAnimation {
+                    duration: 240
+                    easing.type: Easing.OutCubic
+                }
             }
         }
 
-        // ── Action buttons ────────────────────────────────────────
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 40 * powerMenu.uiScale
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        ColumnLayout {
+            id: railCol
+            anchors.centerIn: parent
+            spacing: 10 * powerMenu.uiScale
 
             Repeater {
                 model: powerMenu.actionsModel
 
-                CircularActionButton {
-                    icon: modelData.icon
-                    showLabel: false
-                    diameter: 140
-                    iconSize: 48
-                    uiScale: powerMenu.uiScale
+                Rectangle {
+                    id: railBtn
+                    required property var modelData
+                    required property int index
 
-                    hoverColor: modelData.color
-                    activeColor: modelData.color
-                    tooltipText: modelData.label
+                    readonly property bool isHighlighted: btnHover.hovered || index === powerMenu.currentIndex
 
-                    // NOT VERIFIED: assumes CircularActionButton has
-                    // an `isActive`-style property (matching
-                    // IconButton's own isActive/activeColor
-                    // convention elsewhere in this shell) that
-                    // visually highlights it  -  if the real component
-                    // uses a different property name for this, swap
-                    // it in here.
-                    isActive: index === powerMenu.currentIndex
+                    width: 48 * powerMenu.uiScale
+                    height: 48 * powerMenu.uiScale
+                    radius: Theme.radius
+                    color: isHighlighted
+                        ? Qt.rgba(modelData.color.r, modelData.color.g, modelData.color.b, 0.22)
+                        : Theme.backgroundAlt
+                    border.width: 1
+                    border.color: isHighlighted ? modelData.color : "transparent"
 
-                    onTapped: {
-                        powerMenu.currentIndex = index;
-                        powerMenu._activateCurrent();
+                    Behavior on color { AnimColor { type: Anim.FastEffects } }
+                    Behavior on border.color { AnimColor { type: Anim.FastEffects } }
+
+                    LucideIcon {
+                        anchors.centerIn: parent
+                        icon: railBtn.modelData.icon
+                        size: 22 * powerMenu.uiScale
+                        color: railBtn.isHighlighted ? railBtn.modelData.color : Theme.foreground
+                    }
+
+                    HoverHandler {
+                        id: btnHover
+                        cursorShape: Qt.PointingHandCursor
+                        onHoveredChanged: {
+                            if (hovered)
+                                powerMenu.currentIndex = railBtn.index;
+                        }
+                    }
+                    TapHandler {
+                        onTapped: {
+                            powerMenu.currentIndex = railBtn.index;
+                            powerMenu._activateCurrent();
+                        }
                     }
                 }
             }

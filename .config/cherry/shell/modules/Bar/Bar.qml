@@ -94,20 +94,17 @@ Item {
             TrayWidget {
                 id: sysTrayWidget
             }
+            CpuTempWidget {
+                id: cpuTempWidget
+            }
             BatteryWidget {
                 id: batteryWidget
             }
             AudioWidget {
                 id: audioWidget
             }
-            KeyboardWidget {
-                id: keyboardWidget
-            }
             InternalTrayWidget {
                 id: internalSystemTrayWidget
-            }
-            PowerButton {
-                id: powerButton
             }
         }
     }

@@ -127,7 +127,8 @@ Item {
                 GridView {
                     id: wpGrid
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 420 * root.uiScale
+                    Layout.preferredHeight: contentHeight
+                    interactive: false
                     visible: root.filteredWallpapers.length > 0
                     clip: true
 
@@ -137,10 +138,6 @@ Item {
                     model: root.filteredWallpapers
 
                     cacheBuffer: 200
-
-                    ScrollBar.vertical: CustomScrollBar {
-                        uiScale: root.uiScale
-                    }
 
                     delegate: Item {
                         id: wpDelegate

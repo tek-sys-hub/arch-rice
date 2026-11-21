@@ -4,10 +4,12 @@ import Quickshell
 import qs.core
 import qs.services
 import "widgets"
+import "../Dashboard/components/Settings"
 
 Item {
     id: root
     readonly property real uiScale: Theme.scaleFor(QsWindow.window?.screen)
+    property bool settingsOpen: false
 
     anchors.fill: parent
 
@@ -15,12 +17,14 @@ Item {
         id: mainColumn
         anchors.fill: parent
         spacing: 12
+        visible: !root.settingsOpen
 
         SystemDrawerHeader {
             Layout.fillWidth: true
             // fillHeight removed  -  this widget's implicitHeight already
             // reflects its real content size; it doesn't need to grow.
             uiScale: root.uiScale
+            onOpenSettingsRequested: root.settingsOpen = true
         }
 
         Rectangle {
@@ -63,6 +67,19 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             uiScale: root.uiScale
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.settingsOpen
+        visible: active
+        sourceComponent: Component {
+            Settings {
+                uiScale: root.uiScale
+                embeddedInDrawer: true
+                onCloseRequested: root.settingsOpen = false
+            }
         }
     }
 }

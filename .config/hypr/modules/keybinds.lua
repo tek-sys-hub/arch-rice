@@ -3,17 +3,17 @@
 local mainMod = "SUPER"
 local terminal = "kitty"
 local fileManager = "thunar"
+local qsIpc = "qs ipc -p " .. (os.getenv("HOME") or "~") .. "/.config/cherry/shell call "
 
 -- ═══════════════════════════════════════════════════════════════════
 -- CORE WINDOW / SESSION
 -- ═══════════════════════════════════════════════════════════════════
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))                          -- open terminal
-hl.bind(mainMod .. " + Q",      hl.dsp.window.close())                              -- close active window
+hl.bind(mainMod .. " + C",      hl.dsp.window.close())                              -- close active window
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))                       -- open file manager
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen" }))  -- toggle fullscreen
 hl.bind(mainMod .. " + V",      hl.dsp.window.float())                              -- toggle floating state
-hl.bind(mainMod .. " + C",      hl.dsp.window.center())                             -- center the active floating window on screen
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd("hyprshutdown"))                    -- open shutdown/session menu
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("firefox"))                         -- open browser
 
@@ -26,19 +26,19 @@ hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("firefox"))                     
 -- ═══════════════════════════════════════════════════════════════════
 
 
-hl.bind(mainMod .. " + SPACE",       hl.dsp.exec_cmd("qs ipc call launcher toggle"))                -- app launcher (secondary key)
-hl.bind(mainMod .. " + X",           hl.dsp.exec_cmd("qs ipc call powermenu toggle"))               -- power menu
-hl.bind(mainMod .. " + T",           hl.dsp.exec_cmd("qs ipc call search toggle colors"))           -- theme/color switcher
-hl.bind(mainMod .. " + D",           hl.dsp.exec_cmd("qs ipc call dashboard toggle"))               -- dashboard
-hl.bind(mainMod .. " + N",           hl.dsp.exec_cmd("qs ipc call controlcenter toggle"))           -- control center
-hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd("qs ipc call search toggle wallpapers"))       -- wallpaper picker
-hl.bind(mainMod .. " + SHIFT + W",   hl.dsp.exec_cmd("qs ipc call search toggle livewallpapers"))   -- live wallpaper picker
-hl.bind(mainMod .. " + L",           hl.dsp.exec_cmd("qs ipc call cherry-lock trigger"))           -- lock screen
+hl.bind(mainMod .. " + A",           hl.dsp.exec_cmd(qsIpc .. "launcher toggle"))                -- app launcher
+hl.bind(mainMod .. " + X",           hl.dsp.exec_cmd(qsIpc .. "powermenu toggle"))               -- power menu
+hl.bind(mainMod .. " + T",           hl.dsp.exec_cmd(qsIpc .. "search toggle colors"))           -- theme/color switcher
+hl.bind(mainMod .. " + D",           hl.dsp.exec_cmd(qsIpc .. "dashboard toggle"))               -- dashboard
+hl.bind(mainMod .. " + N",           hl.dsp.exec_cmd(qsIpc .. "controlcenter toggle"))           -- control center
+hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd(qsIpc .. "search toggle wallpapers"))       -- wallpaper picker
+hl.bind(mainMod .. " + SHIFT + W",   hl.dsp.exec_cmd(qsIpc .. "search toggle livewallpapers"))   -- live wallpaper picker
+hl.bind(mainMod .. " + L",           hl.dsp.exec_cmd(qsIpc .. "cherry-lock trigger"))           -- lock screen
 hl.bind(mainMod .. " + SHIFT + L",   hl.dsp.exec_cmd("systemctl suspend"), { locked = true })       -- suspend directly
-hl.bind(mainMod .. " + SHIFT + V",   hl.dsp.exec_cmd("qs ipc call search toggle clipboard"))        -- clipboard manager
-hl.bind(mainMod .. " + P",           hl.dsp.exec_cmd("qs ipc call tool toggle screenshot"))         -- screenshot tool
-hl.bind(mainMod .. " + SHIFT + P",   hl.dsp.exec_cmd("qs ipc call tool toggle record"))             -- screen recorder
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("qs ipc call terminal toggle"))                      -- terminal
+hl.bind(mainMod .. " + SHIFT + V",   hl.dsp.exec_cmd(qsIpc .. "search toggle clipboard"))        -- clipboard manager
+hl.bind(mainMod .. " + P",           hl.dsp.exec_cmd(qsIpc .. "tool toggle screenshot"))         -- screenshot tool
+hl.bind(mainMod .. " + SHIFT + P",   hl.dsp.exec_cmd(qsIpc .. "tool toggle record"))             -- screen recorder
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(qsIpc .. "terminal toggle"))                      -- terminal
  
 
 -- Color picker: grabs a hex color under the cursor, copies it, and
@@ -113,7 +113,7 @@ hl.bind(mainMod .. " + bracketright", hl.dsp.focus({ workspace = "m+1" }))
 hl.bind(mainMod .. " + bracketleft",  hl.dsp.focus({ workspace = "m-1" }))
 
 -- Workspace overview grid.
-hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle"))
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd(qsIpc .. "overview toggle"))
 
 -- ═══════════════════════════════════════════════════════════════════
 -- SPECIAL WORKSPACE (scratchpad)  -  a hidden workspace toggled on any monitor
@@ -149,17 +149,17 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 10%-"), { lock
 
 -- Media control routed through the shell's MPRIS service, which picks
 -- whichever player is actually playing instead of an arbitrary first match.
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("qs ipc call mpris next"),      { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("qs ipc call mpris playPause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("qs ipc call mpris playPause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("qs ipc call mpris previous"),  { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd(qsIpc .. "mpris next"),      { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(qsIpc .. "mpris playPause"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(qsIpc .. "mpris playPause"), { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd(qsIpc .. "mpris previous"),  { locked = true })
 
 -- Function-key equivalents of the media keys above (F2-F4, F6-F8).
 hl.bind("F3", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("F2", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("F4", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 
-hl.bind("F8", hl.dsp.exec_cmd("qs ipc call mpris next"),      { locked = true })
-hl.bind("F7", hl.dsp.exec_cmd("qs ipc call mpris playPause"), { locked = true })
-hl.bind("F6", hl.dsp.exec_cmd("qs ipc call mpris previous"),  { locked = true })
+hl.bind("F8", hl.dsp.exec_cmd(qsIpc .. "mpris next"),      { locked = true })
+hl.bind("F7", hl.dsp.exec_cmd(qsIpc .. "mpris playPause"), { locked = true })
+hl.bind("F6", hl.dsp.exec_cmd(qsIpc .. "mpris previous"),  { locked = true })
 

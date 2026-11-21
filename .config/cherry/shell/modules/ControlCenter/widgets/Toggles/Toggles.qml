@@ -64,6 +64,12 @@ GridLayout {
             uiScale: grid.uiScale
         }
     }
+    Component {
+        id: coffeeModeComp
+        CoffeeMode {
+            uiScale: grid.uiScale
+        }
+    }
 
     function updateWidgets() {
         var items = [
@@ -97,6 +103,10 @@ GridLayout {
             },
             {
                 comp: powerProfileComp,
+                active: true
+            },
+            {
+                comp: coffeeModeComp,
                 active: true
             }
         ];

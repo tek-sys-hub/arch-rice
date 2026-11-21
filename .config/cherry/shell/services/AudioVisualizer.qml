@@ -74,7 +74,7 @@ Singleton {
     // CPU/memory churn found via profiling. The compact bar indicators
     // (Clock's disc icon, NowPlaying) don't use this data, so gating
     // it here costs nothing visually.
-    property bool isActive: MediaService.isPlaying && ((ShellState.dashboardOpened && ShellState.dashboardTabsCurrentTab === 1) || root.anyScreenShowingWallpaper)
+    property bool isActive: MediaService.isPlaying
     property real level: 0
 
     onIsActiveChanged: {

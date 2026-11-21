@@ -11,6 +11,7 @@ Scope {
     property var screen: null
     property real barHeight: Theme.scaledBarHeight(screen)
     property real bezelSize: Theme.screenBorderSize
+    property real rightExtra: 0
 
     ExclusionZone {
         screen: root.screen
@@ -30,7 +31,7 @@ Scope {
     ExclusionZone {
         screen: root.screen
         anchors.right: true
-        implicitWidth: root.bezelSize
+        implicitWidth: root.bezelSize + root.rightExtra
     }
 
     component ExclusionZone: PanelWindow {

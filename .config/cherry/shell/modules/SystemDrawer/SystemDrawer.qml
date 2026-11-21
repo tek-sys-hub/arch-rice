@@ -8,13 +8,21 @@ BaseDrawer {
     sidePanelMode: true
     edge: Qt.LeftEdge
     screenOffset: Theme.scaledBarHeight(root.screen)
+    property bool settingsOpen: false
     openedRequest: ShellState.systemDrawerOpened
-    minPanelWidth: 450 * Theme.scaleFor(root.screen)
+    minPanelWidth: (settingsOpen ? 760 : 450) * Theme.scaleFor(root.screen)
     onCloseRequest: ShellState.systemDrawerOpened = false
-    onOpenedChanged: if (opened)
-        UpdateService.loadCached()
+    onOpenedChanged: {
+        if (opened)
+            UpdateService.loadCached()
+        else
+            settingsOpen = false
+    }
 
     contentComponent: Component {
-        SystemDrawerContent {}
+        SystemDrawerContent {
+            settingsOpen: root.settingsOpen
+            onSettingsOpenChanged: root.settingsOpen = settingsOpen
+        }
     }
 }

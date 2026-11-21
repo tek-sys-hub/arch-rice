@@ -27,6 +27,24 @@ class DesktopIntegration:
         except Exception as e:
             logger.warning("Error stopping mpvpaper: %s", e)
 
+    def _run_awww(self, path: str) -> None:
+        subprocess.run(
+            [
+                "awww",
+                "img",
+                path,
+                "--transition-type",
+                "random",
+                "--transition-fps",
+                "60",
+                "--transition-duration",
+                "1.2",
+                "--transition-bezier",
+                "0.25,0.1,0.25,1.0",
+            ],
+            check=False,
+        )
+
     def apply_wallpaper(self, path: str) -> None:
         if self.is_video(path):
             self.stop_live_wallpaper()
@@ -42,16 +60,14 @@ class DesktopIntegration:
                 logger.error("Failed to start mpvpaper for %s: %s", path, e)
         else:
             self.stop_live_wallpaper()
-            subprocess.run(
-                ["awww", "img", path, "--transition-type", "center"], check=False
-            )
+            self._run_awww(path)
 
     def preview_wallpaper(self, path: str) -> None:
         if self.is_video(path):
             self.apply_wallpaper(path)
         else:
             self.stop_live_wallpaper()
-            subprocess.run(["awww", "img", path, "--transition-type", "none"], check=False)
+            self._run_awww(path)
 
     def sync_papirus_folders(self, accent_hex: str) -> None:
         """

@@ -7,6 +7,7 @@ import qs.services
 Item {
     id: root
     property real uiScale: 1.0
+    signal openSettingsRequested()
 
     implicitWidth: col.implicitWidth
     implicitHeight: col.implicitHeight
@@ -135,10 +136,7 @@ Item {
                     normalColor: Theme.backgroundAlt
                     idleOpacity: 0.4
                     tooltipText: "Open Settings Menu"
-                    onTapped: {
-                        ShellState.openDashboardComponent(ShellState.focusedScreenName, "settings");
-                        ShellState.systemDrawerOpened = false;
-                    }
+                    onTapped: root.openSettingsRequested()
                 }
 
                 IconButton {
