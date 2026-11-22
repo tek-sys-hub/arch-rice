@@ -36,8 +36,9 @@ Singleton {
         onExited: code => {
             root.isCapturing = false;
             if (code === 0) {
+                Quickshell.execDetached(["bash", "-c", `wl-copy --type image/png < '${root.lastCapture}'`]);
                 root.captured(root.lastCapture);
-                InternalNotificationService.sendWithActions("Screenshot saved", root.lastCapture.split("/").pop(), root.lastCapture, "normal", [
+                InternalNotificationService.sendWithActions("Screenshot saved & copied", root.lastCapture.split("/").pop(), root.lastCapture, "normal", [
                     {
                         id: "open",
                         label: "Open Image",
