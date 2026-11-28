@@ -60,6 +60,18 @@ Item {
             opacity: 0.35
         }
 
+        GitHubContributionsCard {
+            Layout.fillWidth: true
+            uiScale: root.uiScale
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            height: 1
+            color: Theme.borderColor
+            opacity: 0.35
+        }
+
         // The ONLY fillHeight child now  -  absorbs all remaining
         // vertical space after the compact-content siblings above take
         // exactly what they need.
