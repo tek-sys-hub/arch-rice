@@ -25,7 +25,7 @@ ShellRoot {
     LazyLoader {
         id: lockerLoader
         loading: true
-        activeAsync: ShellState.isLocked
+        active: ShellState.isLocked
 
         Locker {
             id: locker

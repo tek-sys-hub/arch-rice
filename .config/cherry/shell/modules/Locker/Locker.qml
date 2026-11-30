@@ -57,6 +57,10 @@ WlSessionLock {
                 anchors.fill: parent
                 source: LockScreenService.effectiveWallpaper
                 fillMode: Image.PreserveAspectCrop
+                cache: true
+                asynchronous: false
+                sourceSize.width: surface.width > 0 ? surface.width : 1920
+                sourceSize.height: surface.height > 0 ? surface.height : 1080
                 visible: !LockScreenService.isLiveWallpaper
             }
 
@@ -340,8 +344,8 @@ WlSessionLock {
                             anchors.fill: parent
                             fillMode: Image.PreserveAspectCrop
                             source: avatarBadge._avatarSource
-                            asynchronous: true
-                            cache: false
+                            asynchronous: false
+                            cache: true
                             visible: false
                             sourceSize.width: width * 2
                             sourceSize.height: height * 2
@@ -357,7 +361,7 @@ WlSessionLock {
                             anchors.fill: parent
                             maskSource: avatarSquircleMask
                             source: avatarImage
-                            visible: avatarBadge._avatarSource !== ""
+                            visible: avatarImage.status === Image.Ready
                         }
                         Rectangle {
                             anchors.fill: parent
@@ -365,7 +369,7 @@ WlSessionLock {
                             border.width: 1
                             color: "transparent"
                             radius: 22 * lockContainer.uiScale
-                            visible: avatarBadge._avatarSource !== ""
+                            visible: avatarImage.status === Image.Ready
                         }
                         Rectangle {
                             anchors.fill: parent
@@ -373,7 +377,7 @@ WlSessionLock {
                             border.width: 1
                             color: Qt.rgba(1, 1, 1, 0.10)
                             radius: 22 * lockContainer.uiScale
-                            visible: avatarBadge._avatarSource === ""
+                            visible: avatarImage.status !== Image.Ready
 
                             LucideIcon {
                                 anchors.centerIn: parent

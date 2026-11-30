@@ -8,6 +8,8 @@ BaseDrawer {
     sidePanelMode: true
     edge: Qt.LeftEdge
     screenOffset: Theme.scaledBarHeight(root.screen)
+    preload: true
+    asynchronousLoad: false
     property bool settingsOpen: false
     openedRequest: ShellState.systemDrawerOpened
     minPanelWidth: (settingsOpen ? 760 : 450) * Theme.scaleFor(root.screen)

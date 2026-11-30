@@ -46,8 +46,8 @@ Item {
                     anchors.fill: parent
                     fillMode: Image.PreserveAspectCrop
                     source: root._avatarSource
-                    asynchronous: true
-                    cache: false
+                    asynchronous: false
+                    cache: true
                     visible: false
                     sourceSize.width: width * 2
                     sourceSize.height: height * 2
@@ -63,7 +63,7 @@ Item {
                     anchors.fill: parent
                     maskSource: avatarCircleMask
                     source: avatarImage
-                    visible: root._avatarSource !== ""
+                    visible: avatarImage.status === Image.Ready
                 }
                 Rectangle {
                     anchors.fill: parent
@@ -71,7 +71,7 @@ Item {
                     border.width: 2
                     color: "transparent"
                     radius: width / 2
-                    visible: root._avatarSource !== ""
+                    visible: avatarImage.status === Image.Ready
                 }
                 Rectangle {
                     anchors.fill: parent
@@ -79,7 +79,7 @@ Item {
                     border.width: 2
                     color: Theme.backgroundAlt
                     radius: width / 2
-                    visible: root._avatarSource === ""
+                    visible: avatarImage.status !== Image.Ready
 
                     LucideIcon {
                         anchors.centerIn: parent
