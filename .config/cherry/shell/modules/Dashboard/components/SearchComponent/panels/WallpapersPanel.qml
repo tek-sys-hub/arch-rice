@@ -48,10 +48,6 @@ Item {
     Component.onCompleted: {
         ThemeActions.fetchWallpapers();
     }
-    Component.onDestruction: {
-        if (root.confirmedPath !== "")
-            ThemeActions.previewWallpaper(root.confirmedPath);
-    }
 
     Connections {
         target: ThemeActions
@@ -60,22 +56,17 @@ Item {
         }
     }
 
+    // Hover preview disabled: wallpaper only changes on click or Enter
     Timer {
         id: previewTimer
         interval: 250
-        onTriggered: {
-            if (root.previewPath !== "")
-                ThemeActions.previewWallpaper(root.previewPath);
-        }
+        onTriggered: {}
     }
 
     Timer {
         id: restoreTimer
         interval: 150
-        onTriggered: {
-            if (root.previewPath === "" && root.confirmedPath !== "")
-                ThemeActions.previewWallpaper(root.confirmedPath);
-        }
+        onTriggered: {}
     }
 
     ColumnLayout {

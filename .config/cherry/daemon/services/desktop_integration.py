@@ -211,6 +211,26 @@ class DesktopIntegration:
         - Uses adw-gtk3 (no dark/light suffix)  -  our CSS variables handle colors.
         """
         gtk_theme = "adw-gtk3-dark" if mode == "dark" else "adw-gtk3"
+        color_scheme = "prefer-dark" if mode == "dark" else "prefer-light"
+
+        try:
+            subprocess.run(
+                [
+                    "gsettings",
+                    "set",
+                    "org.gnome.desktop.interface",
+                    "color-scheme",
+                    color_scheme,
+                ],
+                check=False,
+            )
+        except Exception as e:
+            logger.warning("gsettings color-scheme set failed (non-fatal): %s", e)
+
+        try:
+            (Path.home() / ".config" / "color-scheme").write_text(color_scheme + "\n")
+        except Exception as e:
+            logger.warning("Failed to write ~/.config/color-scheme: %s", e)
 
         try:
             subprocess.run(
