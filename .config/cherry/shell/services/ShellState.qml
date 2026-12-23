@@ -130,7 +130,7 @@ Singleton {
     // even though "tabs" as a whole normally needs neither  -  kept as
     // its own explicit clause since it's a sub-state of "tabs"
     // specifically, not a peer of the top-level components above.
-    readonly property bool dashboardWantsOnDemandFocus: dashboardOpened && (root._dashboardFocusModeByComponent[dashboardActiveComponent] === "onDemand" || (dashboardActiveComponent === "tabs" && dashboardTabsCurrentTab === 4 && dashboardTabsCurrentProductivityTab === 0))
+    readonly property bool dashboardWantsOnDemandFocus: dashboardOpened && (root._dashboardFocusModeByComponent[dashboardActiveComponent] === "onDemand" || (dashboardActiveComponent === "tabs" && (dashboardTabsCurrentTab === 1 || (dashboardTabsCurrentTab === 4 && dashboardTabsCurrentProductivityTab === 0))))
 
     readonly property bool dashboardWantsOverlayLayer: dashboardWantsExclusiveFocus || dashboardWantsOnDemandFocus
 

@@ -19,6 +19,7 @@ Item {
     property real strokeSize: Math.max(6, ringOuter * 0.05)
     property real trackRadius: (ringOuter - strokeSize) / 2
     property bool dropdownOpen: false
+    property alias onlineSearchText: onlineInput.text
 
     TapHandler {
         enabled: root.dropdownOpen
@@ -360,6 +361,185 @@ Item {
                     fixedIconColor: Theme.foreground
                     idleOpacity: 0.6
                     onTapped: MediaService.next()
+                }
+            }
+
+            // ── Online low-RAM stream search (mpv + yt-dlp) ─────────
+            Rectangle {
+                id: onlineSearchBar
+                Layout.fillWidth: true
+                Layout.topMargin: 8 * root.uiScale
+                height: 38 * root.uiScale
+                radius: height / 2
+                color: Theme.backgroundAlt
+                border.width: 1
+                border.color: onlineInput.activeFocus ? Theme.selected : Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.5)
+
+                Rectangle {
+                    id: suggestionsBox
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.top
+                    anchors.bottomMargin: 6 * root.uiScale
+                    height: sugCol.implicitHeight + (12 * root.uiScale)
+                    z: 50
+                    visible: OnlineMusicService.suggestions.length > 0 && onlineInput.text.trim().length >= 2
+                    color: Theme.backgroundAlt
+                    radius: Theme.radius
+                    border.width: 1
+                    border.color: Theme.borderColor
+
+                    ColumnLayout {
+                        id: sugCol
+                        anchors.fill: parent
+                        anchors.margins: 6 * root.uiScale
+                        spacing: 4 * root.uiScale
+
+                        Repeater {
+                            model: OnlineMusicService.suggestions
+
+                            Rectangle {
+                                id: sugRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                height: 42 * root.uiScale
+                                radius: Theme.radius * 0.75
+                                color: sugMouse.containsMouse ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.18) : "transparent"
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10 * root.uiScale
+                                    anchors.rightMargin: 10 * root.uiScale
+                                    spacing: 8 * root.uiScale
+
+                                    LucideIcon {
+                                        icon: "music"
+                                        size: 14 * root.uiScale
+                                        color: sugMouse.containsMouse ? Theme.selected : Theme.foregroundAlt
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 1
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: sugRow.modelData.title
+                                            color: sugMouse.containsMouse ? Theme.selected : Theme.foreground
+                                            font.family: Theme.fontName
+                                            font.pixelSize: 12 * root.uiScale
+                                            font.bold: true
+                                            elide: Text.ElideRight
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: sugRow.modelData.duration !== ""
+                                                ? `${sugRow.modelData.channel} • ${sugRow.modelData.duration}`
+                                                : sugRow.modelData.channel
+                                            color: Theme.foregroundAlt
+                                            opacity: 0.7
+                                            font.family: Theme.fontName
+                                            font.pixelSize: 10 * root.uiScale
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: sugMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        OnlineMusicService.playUrl(sugRow.modelData.url, sugRow.modelData.title);
+                                        root.onlineSearchText = "";
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 12 * root.uiScale
+                    anchors.rightMargin: 8 * root.uiScale
+                    spacing: 8 * root.uiScale
+
+                    LucideIcon {
+                        icon: (OnlineMusicService.isStarting || OnlineMusicService.isSearching) ? "loader" : "search"
+                        size: 15 * root.uiScale
+                        color: Theme.selected
+
+                        RotationAnimation on rotation {
+                            running: OnlineMusicService.isStarting || OnlineMusicService.isSearching
+                            loops: Animation.Infinite
+                            from: 0
+                            to: 360
+                            duration: 900
+                        }
+                    }
+
+                    TextField {
+                        id: onlineInput
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        color: Theme.foreground
+                        font.family: Theme.fontName
+                        font.pixelSize: 12 * root.uiScale
+                        verticalAlignment: TextInput.AlignVCenter
+                        placeholderText: ""
+                        background: Item {}
+
+                        onTextChanged: OnlineMusicService.requestSuggestions(text)
+                        onAccepted: {
+                            if (text.trim() !== "")
+                                OnlineMusicService.playQuery(text);
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            text: OnlineMusicService.statusText !== "" ? OnlineMusicService.statusText : "Stream online (no browser)..."
+                            color: Theme.foregroundAlt
+                            opacity: 0.55
+                            font.family: Theme.fontName
+                            font.pixelSize: 12 * root.uiScale
+                            visible: onlineInput.text.length === 0
+                        }
+                    }
+
+                    LucideIcon {
+                        icon: "play"
+                        size: 15 * root.uiScale
+                        color: playHover.hovered ? Theme.selected : Theme.foreground
+                        HoverHandler {
+                            id: playHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+                        TapHandler {
+                            onTapped: {
+                                if (onlineInput.text.trim() !== "")
+                                    OnlineMusicService.playQuery(onlineInput.text);
+                            }
+                        }
+                    }
+
+                    LucideIcon {
+                        visible: OnlineMusicService.currentQuery !== ""
+                        icon: "square"
+                        size: 13 * root.uiScale
+                        color: stopHover.hovered ? Theme.color1 : Theme.foregroundAlt
+                        HoverHandler {
+                            id: stopHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+                        TapHandler {
+                            onTapped: {
+                                OnlineMusicService.stop();
+                                OnlineMusicService.currentQuery = "";
+                            }
+                        }
+                    }
                 }
             }
         }
