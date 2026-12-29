@@ -126,9 +126,10 @@ Singleton {
             "--no-video",
             "--force-window=no",
             "--ytdl-format=bestaudio/best",
-            `--force-media-title=${title || "Online Stream"}`,
+            "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5",
             "--script-opts=mpris-name=cherry-online-music",
-            url
+            url,
+            `ytdl://ytsearch10:${title || "music mix"}`
         ];
         _playProc.running = true;
     }
@@ -152,6 +153,7 @@ Singleton {
             "--no-video",
             "--force-window=no",
             "--ytdl-format=bestaudio/best",
+            "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5",
             "--script-opts=mpris-name=cherry-online-music",
             `ytdl://ytsearch10:${q}`
         ];

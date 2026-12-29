@@ -32,18 +32,6 @@ Item {
             height: 1
             color: Theme.borderColor
             opacity: 0.35
-        }
-
-        SystemDrawerUpdates {
-            Layout.fillWidth: true
-            uiScale: root.uiScale
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.borderColor
-            opacity: 0.35
             visible: BatteryService.hasBattery
         }
 
@@ -51,18 +39,6 @@ Item {
             Layout.fillWidth: true
             uiScale: root.uiScale
             visible: BatteryService.hasBattery
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.borderColor
-            opacity: 0.35
-        }
-
-        GitHubContributionsCard {
-            Layout.fillWidth: true
-            uiScale: root.uiScale
         }
 
         Rectangle {

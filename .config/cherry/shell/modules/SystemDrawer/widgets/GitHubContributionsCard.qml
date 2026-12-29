@@ -8,6 +8,7 @@ Item {
     id: root
     property real uiScale: 1.0
     property string username: "tek-sys-hub"
+    property bool fullWidth: false
 
     Layout.fillWidth: true
     implicitHeight: cardCol.implicitHeight
@@ -37,7 +38,6 @@ Item {
                 if (list.length === 0)
                     return;
 
-                // Group into weeks (Sun=0 .. Sat=6), keep last 26 weeks to fit drawer cleanly
                 const allWeeks = [];
                 let currentWeek = new Array(7).fill(null);
                 for (let i = 0; i < list.length; i++) {
@@ -75,36 +75,26 @@ Item {
 
     ColumnLayout {
         id: cardCol
-        width: parent.width - (30 * root.uiScale)
+        width: root.fullWidth ? parent.width : (parent.width - (30 * root.uiScale))
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 8 * root.uiScale
+        spacing: 6 * root.uiScale
 
         // Header
         RowLayout {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            RowLayout {
-                spacing: 6 * root.uiScale
-                LucideIcon {
-                    icon: "git-branch"
-                    size: 16 * root.uiScale
-                    color: Theme.selected
-                }
-                Text {
-                    text: root.username
-                    font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
-                    font.bold: true
-                    color: ghLinkHover.hovered ? Theme.selected : Theme.foreground
-                }
-                HoverHandler {
-                    id: ghLinkHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: Quickshell.execDetached(["xdg-open", `https://github.com/${root.username}`])
-                }
+            LucideIcon {
+                icon: "git-branch"
+                size: 15 * root.uiScale
+                color: Theme.selected
+            }
+            Text {
+                text: "Contributions"
+                font.family: Theme.fontName
+                font.pixelSize: 13 * root.uiScale
+                font.bold: true
+                color: Theme.foreground
             }
 
             Item {
@@ -230,4 +220,3 @@ Item {
         }
     }
 }
-
