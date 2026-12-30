@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import QtMultimedia
+import Quickshell
+import Quickshell.Io
 import qs.core
 import qs.services
 
@@ -68,6 +70,37 @@ Item {
         id: restoreTimer
         interval: 150
         onTriggered: {}
+    }
+
+    FileView {
+        id: audioFileView
+        path: Quickshell.env("HOME") + "/.cache/cherry/live_wallpaper_audio.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                writeAdapter();
+        }
+        JsonAdapter {
+            id: audioAdapter
+            property bool enabled: false
+            property int volume: 60
+        }
+    }
+
+    function _syncLiveAudio() {
+        audioFileView.writeAdapter();
+        const muteVal = audioAdapter.enabled ? "False" : "True";
+        const volVal = Math.max(0, Math.min(100, audioAdapter.volume));
+        const py = `import socket, json\n` +
+            `try:\n` +
+            ` s=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n` +
+            ` s.connect('/tmp/cherry-mpvpaper.sock')\n` +
+            ` s.sendall((json.dumps({'command':['set_property','mute',${muteVal}]})+'\\n').encode())\n` +
+            ` s.sendall((json.dumps({'command':['set_property','volume',${volVal}]})+'\\n').encode())\n` +
+            ` s.close()\n` +
+            `except Exception: pass`;
+        Quickshell.execDetached(["python3", "-c", py]);
     }
 
     ColumnLayout {
@@ -279,6 +312,115 @@ Item {
                     height: 18 * root.uiScale
                     color: Theme.borderColor
                     opacity: 0.5
+                }
+            }
+
+            // ── Live Wallpaper Sound & Volume ──────────────────────
+            Rectangle {
+                Layout.preferredHeight: 28 * root.uiScale
+                Layout.preferredWidth: audioRow.implicitWidth + 14 * root.uiScale
+                radius: 14 * root.uiScale
+                color: audioAdapter.enabled
+                    ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.16)
+                    : Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.2)
+                border.width: 1
+                border.color: audioAdapter.enabled ? Theme.selected : Theme.borderColor
+
+                RowLayout {
+                    id: audioRow
+                    anchors.centerIn: parent
+                    spacing: 6 * root.uiScale
+
+                    Item {
+                        Layout.preferredWidth: 18 * root.uiScale
+                        Layout.preferredHeight: 18 * root.uiScale
+                        LucideIcon {
+                            anchors.centerIn: parent
+                            icon: audioAdapter.enabled ? "volume-2" : "volume-x"
+                            size: 14 * root.uiScale
+                            color: audioAdapter.enabled ? Theme.selected : Theme.foregroundAlt
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                audioAdapter.enabled = !audioAdapter.enabled;
+                                root._syncLiveAudio();
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: audioAdapter.enabled
+                        Layout.preferredWidth: 18 * root.uiScale
+                        Layout.preferredHeight: 18 * root.uiScale
+                        radius: 9 * root.uiScale
+                        color: minusMa.containsMouse
+                            ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.28)
+                            : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.1)
+                        Text {
+                            anchors.centerIn: parent
+                            text: "-"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: 12 * root.uiScale
+                            font.bold: true
+                        }
+                        MouseArea {
+                            id: minusMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                audioAdapter.volume = Math.max(0, audioAdapter.volume - 5);
+                                root._syncLiveAudio();
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: audioAdapter.enabled ? `${audioAdapter.volume}%` : "Muted"
+                        color: audioAdapter.enabled ? Theme.selected : Theme.foregroundAlt
+                        font.family: Theme.fontName
+                        font.pixelSize: 10 * root.uiScale
+                        font.bold: audioAdapter.enabled
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                audioAdapter.enabled = !audioAdapter.enabled;
+                                root._syncLiveAudio();
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: audioAdapter.enabled
+                        Layout.preferredWidth: 18 * root.uiScale
+                        Layout.preferredHeight: 18 * root.uiScale
+                        radius: 9 * root.uiScale
+                        color: plusMa.containsMouse
+                            ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.28)
+                            : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.1)
+                        Text {
+                            anchors.centerIn: parent
+                            text: "+"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: 11 * root.uiScale
+                            font.bold: true
+                        }
+                        MouseArea {
+                            id: plusMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                audioAdapter.volume = Math.min(100, audioAdapter.volume + 5);
+                                root._syncLiveAudio();
+                            }
+                        }
+                    }
                 }
             }
 

@@ -7,6 +7,7 @@ just OS-facing side effects. Threading policy for these lives with the
 caller (ThemeManager), not here, so it stays in one place.
 """
 
+import json
 import logging
 import subprocess
 from pathlib import Path
@@ -45,17 +46,41 @@ class DesktopIntegration:
             check=False,
         )
 
+    @staticmethod
+    def _get_live_audio_settings() -> tuple[bool, int]:
+        cfg_path = Path.home() / ".cache/cherry/live_wallpaper_audio.json"
+        try:
+            if cfg_path.exists():
+                data = json.loads(cfg_path.read_text())
+                enabled = bool(data.get("enabled", False))
+                volume = max(0, min(100, int(data.get("volume", 60))))
+                return enabled, volume
+        except Exception as e:
+            logger.warning("Failed to read live_wallpaper_audio.json: %s", e)
+        return False, 60
+
     def apply_wallpaper(self, path: str) -> None:
         if self.is_video(path):
             self.stop_live_wallpaper()
             try:
+                audio_enabled, volume = self._get_live_audio_settings()
+                mute_opt = "--mute=no" if audio_enabled else "--mute=yes"
+                mpv_opts = (
+                    f"loop --no-config --hwdec=auto {mute_opt} "
+                    f"--volume={volume} --input-ipc-server=/tmp/cherry-mpvpaper.sock"
+                )
                 subprocess.Popen(
-                    ["mpvpaper", "-p", "-o", "no-audio loop --no-config --hwdec=auto", "*", path],
+                    ["mpvpaper", "-p", "-o", mpv_opts, "*", path],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     start_new_session=True,
                 )
-                logger.info("Live wallpaper applied via mpvpaper: %s", path)
+                logger.info(
+                    "Live wallpaper applied via mpvpaper: %s (audio=%s, vol=%s)",
+                    path,
+                    audio_enabled,
+                    volume,
+                )
             except Exception as e:
                 logger.error("Failed to start mpvpaper for %s: %s", path, e)
         else:
