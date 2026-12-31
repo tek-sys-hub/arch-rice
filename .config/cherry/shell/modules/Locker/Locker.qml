@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Quickshell
 import Quickshell.Wayland
 import Qt5Compat.GraphicalEffects
 import QtMultimedia
@@ -10,6 +11,18 @@ import qs.services
 WlSessionLock {
     id: sessionLock
     locked: ShellState.isLocked
+
+    onLockedChanged: {
+        const paused = locked ? "True" : "False";
+        const py = `import socket, json\n` +
+            `try:\n` +
+            ` s=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n` +
+            ` s.connect('/tmp/cherry-mpvpaper.sock')\n` +
+            ` s.sendall((json.dumps({'command':['set_property','pause',${paused}]})+'\\n').encode())\n` +
+            ` s.close()\n` +
+            `except Exception: pass`;
+        Quickshell.execDetached(["python3", "-c", py]);
+    }
 
     WlSessionLockSurface {
         id: surface
@@ -47,11 +60,11 @@ WlSessionLock {
             onClicked: passwordInput.forceActiveFocus()
         }
 
-        // Blurred wallpaper (static image or looped live video) + subtle dark gradient
+        // Wallpaper (static image with blur, or direct hardware-rendered live video) + subtle dark gradient
         Item {
             id: bgSource
             anchors.fill: parent
-            visible: false
+            visible: LockScreenService.isLiveWallpaper
 
             Image {
                 anchors.fill: parent
@@ -88,10 +101,16 @@ WlSessionLock {
             }
         }
 
-        FastBlur {
+        Loader {
             anchors.fill: parent
-            source: bgSource
-            radius: 56
+            active: !LockScreenService.isLiveWallpaper
+            sourceComponent: Component {
+                FastBlur {
+                    anchors.fill: parent
+                    source: bgSource
+                    radius: 56
+                }
+            }
         }
 
         Rectangle {
